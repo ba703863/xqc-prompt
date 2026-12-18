@@ -7,6 +7,8 @@ from scipy.signal import resample_poly
 out=Path(__file__).parent/"public"
 with wave.open(str(out/"streamer.wav")) as f:
     speech=resample_poly(np.frombuffer(f.readframes(f.getnframes()),'<i2')/32768.,48000,f.getframerate())
+with wave.open(str(out/"callout.wav")) as f:
+    callout=resample_poly(np.frombuffer(f.readframes(f.getnframes()),'<i2')/32768.,48000,f.getframerate())
 sr=48000
 mix=np.zeros((sr*15,2))
 def add(at, ar, pan=0):
@@ -51,7 +53,9 @@ for j,n in enumerate([74,77,81,86]):
 for j,n in enumerate([62,69,74,77,81]):
     synth(12.04+j*.08,note(n),.58,.091,'saw')
 speech=speech/np.max(abs(speech))*.83
+mix[int(9.15*sr):int(11.35*sr)] *= .48
 add(2.8,speech)
+add(9.25,callout/np.max(abs(callout))*.75)
 mix[-5500:]*=np.linspace(1,0,5500)[:,None]
 with wave.open(str(out/'mix.wav'),'wb') as w:
     w.setnchannels(2);w.setsampwidth(2);w.setframerate(sr)

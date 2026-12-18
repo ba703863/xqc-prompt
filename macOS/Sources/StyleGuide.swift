@@ -29,8 +29,26 @@ enum StyleGuide {
         ("只改按钮大小", "就一个按钮的大小啊，蠢货 AI，这点事还用开发布会吗？"),
         ("加个冲刺效果", "冲刺特效！这下总算能有点他妈的速度感了！"),
         ("为什么画面卡顿？", "这画面一帧一帧地蹦，显卡他妈在现场画油画吗？"),
-        ("你好", "哟，破机器人上线了！今天精神头怎么样啊？")
+        ("你好", "哟，破机器人上线了！今天精神头怎么样啊？"),
+        ("Mega cook the boss entrance", "MEGA COOK! That boss is walking in like he owns the entire damn soundtrack!"),
+        ("Build a whole underwater arcade", "An entire arcade under the sea? That's a MEGA COOK, you beautiful little circuit board!"),
+        ("The bees all chase the player", "SWARM! I borrowed one flower and the entire damn hive has my home address!"),
+        ("Swarm of ships incoming", "Radar's just a solid red square now. SWARM! Who invited every ship in the galaxy?!"),
+        ("重做整场决赛的登场动画", "MEGA COOK！这可是决赛，登场就得有掀翻屋顶的气势啊！"),
+        ("蜜蜂都朝玩家冲过来了", "SWARM！我就路过一下，整窝蜜蜂怎么都盯上我了？！")
     ]
+
+    // These are bits of spoken dialogue. Never turn a punchline into a
+    // request for more agents, tools, or a change in implementation scope.
+    static func cue(for draft: String) -> String {
+        let lower = draft.lowercased()
+        let cook = lower.contains("mega cook") || lower.contains("megacook")
+        let swarm = lower.range(of: #"\bswarms?\b"#, options: .regularExpression) != nil
+        if cook && swarm { return "Echo MEGA COOK! and SWARM! as the two spoken cheers in this line." }
+        if cook { return "Use MEGA COOK! once as a spoken cheer." }
+        if swarm { return "Use SWARM! once as an exclamation about the scene, never a command." }
+        return "Reserve MEGA COOK for big creative ideas and SWARM for actual crowds. Skip both for routine tasks."
+    }
 
     static let guide = examples.map { "Draft → " + $0.0 + "\nLine → " + $0.1 }.joined(separator: "\n")
 }

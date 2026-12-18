@@ -20,6 +20,8 @@ Your Mac has a few more.
 
 That line came from Codex. The demo uses the original synthetic Streamer voice, an illustrated editor, and a fictional drama leaderboard. No coding benchmark was run.
 
+For a bigger reaction, try **“Mega cook the boss entrance”** or **“A swarm of bees just followed me into the shop.”**
+
 ## Try it
 
 1. Use a Mac running macOS 14 or later with a Swift compiler and the macOS 26 SDK or newer. Sign in to the Codex or Claude CLI for the corresponding desktop app.

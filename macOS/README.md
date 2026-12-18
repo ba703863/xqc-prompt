@@ -17,7 +17,7 @@ Click Rage Prompt in the Dock or the flame in the menu bar to open the controls.
 
 **On-device model** uses Apple's Foundation Models when available. The input for that rewrite is limited to the first 1,200 characters. The original draft is preserved in full. If a CLI fails or returns an invalid or repetitive reaction, automatic delivery tries the on-device model within the same 12-second deadline. If no valid line arrives, the companion leaves the draft untouched. The sample buttons report the selected model's result directly.
 
-**Style** comes from the 26 original examples in [StyleGuide.swift](Sources/StyleGuide.swift). The model generates the reaction each time. The app rejects certain filler openings, recent duplicate openings, exact copies of examples, and malformed results. A generated line can still misinterpret a draft. Preview important prompts before submitting.
+**Style** comes from the 32 original examples in [StyleGuide.swift](Sources/StyleGuide.swift). The model generates the reaction each time. Try “Mega cook the boss entrance” or “A swarm of bees is chasing me.” These are spoken cheers, never requests to launch extra agents. The app rejects certain filler openings, recent duplicate openings, exact copies of examples, and malformed results. A generated line can still misinterpret a draft. Preview important prompts before submitting.
 
 ## Behavior
 
