@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key>
+	<string>Rage Prompt</string>
+	<key>CFBundleExecutable</key>
+	<string>RagePrompt</string>
+	<key>CFBundleIconFile</key>
+	<string>RagePrompt</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.rageprompt.companion</string>
+	<key>CFBundleName</key>
+	<string>Rage Prompt</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>2.2.2</string>
+	<key>CFBundleVersion</key>
+	<string>6</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>Rage Prompt needs permission to rewrite your draft and press Send in Codex and Claude Code.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+</dict>
+</plist>

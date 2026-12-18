@@ -1,0 +1,60 @@
+name: CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: Portable checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the browser prototype
+        run: node test.cjs
+      - name: Check installer and voice worker syntax
+        run: |
+          for file in macOS/*.sh macOS/Install.command macOS/Voice/*.sh; do bash -n "$file"; done
+          python3 -m compileall -q macOS/Voice macOS/Tests
+          test -x macOS/Install.command
+  mac:
+    name: macOS build and tests
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run native tests without desktop permissions or accounts
+        run: ./macOS/test.sh
+      - name: Build universal macOS app with a runner-local identity
+        run: |
+          swift --version
+          UNIVERSAL=1 ./macOS/build.sh
+          xcrun lipo -verify_arch arm64 x86_64 'macOS/.build/Rage Prompt.app/Contents/MacOS/RagePrompt'
+          codesign --verify --strict --all-architectures 'macOS/.build/Rage Prompt.app'
+      - name: Check fresh installs and upgrades
+        run: ./macOS/test-signing.sh
+      - name: Package and check the source installer
+        run: |
+          archive="$(./macOS/package-source.sh)"
+          unzip -tq "$archive"
+          if unzip -Z1 "$archive" | grep -E '([.]app/|[.]build/|[.]p12$|[.]key$|[.]pem$|[.]safetensors$|[.]env$)'; then exit 1; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: macOS-source-installer
+          path: macOS/.build/*Source.zip
+          if-no-files-found: error
+          retention-days: 7

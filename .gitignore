@@ -1,0 +1,13 @@
+.DS_Store
+macOS/.build/
+__pycache__/
+node_modules/
+promo/out/
+promo/public/*.wav
+.env
+.env.*
+*.key
+*.p12
+*.pem
+*.keychain*
+*.app/

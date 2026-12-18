@@ -1,0 +1,72 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rage Prompt</title><style>
+:root{color-scheme:dark;background:#121216;color:#efede8;font:17px/1.5 system-ui}*{box-sizing:border-box}body{margin:0}main{max-width:760px;margin:auto;padding:40px 20px}h1{font-size:clamp(45px,10vw,78px);line-height:.9;letter-spacing:-.065em;margin:.24em 0;color:#ff895e}p{color:#c6c0c3}section{background:#1b1a20;border:1px solid #44414a;border-radius:14px;padding:20px;margin:18px 0}label{display:block;font-weight:700;margin:10px 0}textarea{width:100%;min-height:110px;padding:12px;resize:vertical;border-radius:8px;border:1px solid #645d69;background:#111016;color:inherit;font:inherit}#output{min-height:260px}input:not([type=checkbox]){width:100%;padding:9px;background:#111016;color:inherit;border:1px solid #645d69;border-radius:8px;font:inherit}button,select{background:#2a2630;color:inherit;border:1px solid #645d69;border-radius:8px;font:inherit;padding:9px 13px;max-width:100%}button{cursor:pointer}button.primary{background:#ff895e;color:#181216;font-weight:800;border-color:transparent}button:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:3px solid #f6c859;outline-offset:4px}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.tag{color:#f6c859;font-weight:bold;font-size:.76rem;letter-spacing:.17em}#status{min-height:1.6em}small{display:block;margin-top:10px;color:#c6c0c3}
+</style><main><span class="tag">OPEN SOURCE / GAME DEV</span><h1>RAGE PROMPT</h1><p>Roast the AI. Give it a job it can actually ship.</p>
+<section><label for="input">What should the AI do?</label><textarea id="input" maxlength="16000" placeholder="The jump feels floaty. Keep level geometry the same. Test keyboard and controller."></textarea>
+<label for="observed">Observed behavior (optional)</label><input id="observed" maxlength="250" placeholder="Player hangs at the apex"><label for="expected">Expected behavior (optional)</label><input id="expected" maxlength="250" placeholder="Quicker fall; same jump height"><label for="constraints">Constraints (optional)</label><input id="constraints" maxlength="250" placeholder="Do not change level geometry"><label for="heat">Heat</label><div class="row"><select id="heat"><option value="1">1 · Salty</option><option value="2" selected>2 · Roast</option><option value="3">3 · Full meltdown</option></select><span class="tag">UNCENSORED IN EVERY MODE</span></div>
+<div class="row"><button id="convert" class="primary">Make it rage</button><button id="sample">Try an example</button></div></section>
+<section><label for="output">Uncensored rage prompt</label><textarea id="output" readonly spellcheck="false" placeholder="Every heat level swears at the AI."></textarea>
+<div class="row"><button id="copy">Copy rage prompt</button><button id="play">▶ Read rage prompt aloud</button><button id="stop">Stop</button></div><label for="voice">Device voice</label><select id="voice"></select><small>Original delivery using a device voice, not an imitation or clone of any streamer. Voice availability depends on your browser. The tool itself makes no network requests.</small><div id="status" role="status"></div></section><section><label for="clean">Clean coding brief (optional)</label><textarea id="clean" readonly spellcheck="false" placeholder="Same requirements, without the roast."></textarea><button id="copyClean">Copy clean brief</button></section></main>
+<script>
+(function(){
+"use strict";
+const openings={
+ en:[
+  "Listen up, you dumbass. Read the damn request before you touch anything. Do the job I asked for.",
+  "What the fuck are you doing, you glitchy little dumbass? Read the actual request. Do exactly that, not some random shit you made up.",
+  "HEY, YOU USELESS FUCKING TOASTER. Stop pulling shit out of your ass and READ THE DAMN REQUEST. Do the job I gave you. Don't come back with a fucking victory speech; show me the retest."
+ ],
+ zh:[
+  "你个笨蛋 AI，别他妈瞎猜。先看清楚我到底要你做什么，再动手。",
+  "你他妈在干什么，蠢货 AI？看清楚原需求。老子让你照着做，不是让你自己编一堆狗屁。",
+  "你这台废物 AI，听清楚了！别他妈从屁股里编需求。照我的要求给老子做，别拿一堆狗屁当成果，跑一遍给我看。"
+ ]
+};
+function buildBrief(input,details={}){
+ const task=String(input).trim();
+ if(!task)return "";
+ const checks=Object.entries({Observed:details.observed,Expected:details.expected,Constraints:details.constraints}).filter(([,v])=>String(v??"").trim()).map(([k,v])=>k+": "+String(v).trim()).join("\n");
+ return "EXACT REQUEST (preserve these requirements):\n"+task+(checks?"\n\nPLAYTEST NOTES:\n"+checks:"")+"\n\nEXECUTION:\n- Inspect the relevant game behavior and implementation before changing anything.\n- Make the smallest change that satisfies the request. Leave unrelated behavior alone.\n- Verify the requested behavior after the change; for a bug, reproduce it first and rerun the same check. Say exactly what you couldn't test.\n- Report what changed, what passed, and what remains. Do not claim success without evidence.";
+}
+function rewrite(input,level,details={}){
+ const brief=buildBrief(input,details);
+ if(!brief)return "";
+ const n=Number(level);
+ const i=Number.isFinite(n)?Math.max(0,Math.min(2,Math.trunc(n)-1)):1;
+ const language=/[\u3400-\u9fff]/.test(String(input))?"zh":"en";
+ return openings[language][i]+"\n\n"+brief;
+}
+if(typeof module!=="undefined")module.exports={rewrite,buildBrief};
+if(typeof document==="undefined")return;
+const $=id=>document.getElementById(id),say=x=>$("status").textContent=x;
+const syn=window.speechSynthesis;let local=[],generation=0,current;
+function refresh(){
+ const selected=$("voice").value;
+ local=syn?syn.getVoices().filter(v=>v.localService===true):[];
+ $("voice").replaceChildren(...local.map((v,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=v.name+" · "+v.lang;o.dataset.uri=v.voiceURI;return o}));
+ if(!local.length){const o=document.createElement("option");o.textContent="No device voices detected";$("voice").append(o);}
+ else if(selected!==""&&local[Number(selected)])$("voice").value=selected;
+ else {const idx=local.findIndex(v=>/^en(-|$)/i.test(v.lang));if(idx>=0)$("voice").value=String(idx);}
+ $("play").disabled=!local.length;$("stop").disabled=!syn;
+}
+function convert(){
+ const input=$("input").value;
+ const details={observed:$("observed").value,expected:$("expected").value,constraints:$("constraints").value};
+ const result=rewrite(input,$("heat").value,details);
+ $("output").value=result;$("clean").value=buildBrief(input,details);
+ if(result){const lang=/[\u3400-\u9fff]/.test(input)?"zh":"en";const i=local.findIndex(v=>v.lang?.toLowerCase().startsWith(lang));const currentVoice=local[Number($("voice").value)];if(i>=0&&!currentVoice?.lang?.toLowerCase().startsWith(lang))$("voice").value=String(i);}
+ say(result?"Rage prompt ready.":"Enter a request first.");
+}
+$("convert").onclick=convert;
+$("heat").onchange=()=>{if($("input").value.trim())convert();};
+$("sample").onclick=()=>{$("observed").value="The player hangs in the air after the jump apex.";$("expected").value="A snappier descent without changing jump height.";$("constraints").value="Keep level geometry unchanged; test keyboard and controller.";$("input").value="Fix the jump: it feels floaty after the apex. Make the descent snappier without changing the jump height or level geometry. Test keyboard and controller.";convert();};
+async function copyFrom(id){const el=$(id);if(!el.value)return say("Generate a prompt first.");try{await navigator.clipboard.writeText(el.value);say("Copied.");}catch{el.focus();el.select();say("Selected. Use your device's Copy command.");}}
+$("copy").onclick=()=>copyFrom("output");$("copyClean").onclick=()=>copyFrom("clean");
+$("stop").onclick=()=>{generation++;syn?.cancel();current=null;say("Stopped.");};
+$("play").onclick=()=>{const msg=$("output").value.trim();if(!msg)return say("Generate a prompt first.");const voice=local[Number($("voice").value)];if(!voice)return say("No device voice is available.");const token=++generation;syn.cancel();const rest=msg.split(/\s+/);let chunks=[],part="";for(const w of rest){if(part.length+w.length>160&&part){chunks.push(part);part="";}part+=(part?" ":"")+w;}if(part)chunks.push(part);let i=0;
+ function next(){if(token!==generation)return;if(i>=chunks.length){current=null;return say("Playback complete.");}current=new SpeechSynthesisUtterance(chunks[i++]);current.voice=voice;current.lang=voice.lang;current.rate=1+Number($("heat").value)*.085;current.pitch=1+Number($("heat").value)*.08;current.onend=next;current.onerror=()=>{if(token===generation){current=null;say("Device speech unavailable. Try another voice.");}};syn.speak(current);}
+ say("Playing device voice…");next();
+};
+if(syn)syn.addEventListener("voiceschanged",refresh);
+refresh();
+})();
+</script></html>
