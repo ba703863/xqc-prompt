@@ -75,3 +75,59 @@ export function Arena({f,style}){
     <div style={{position:'absolute',inset:0,background:'repeating-linear-gradient(transparent 0 4px,#09061a16 4px 6px)'}}/>
   </div>
 }
+
+const beeArt=[
+'     00   00     ',
+'    0110 0110    ',
+'   01221012210   ',
+'   01221012210   ',
+'    011101110    ',
+'   00000000000   ',
+'  0330044033330  ',
+' 033300440300330 ',
+'0033300440300330 ',
+' 044400440333530 ',
+'  0440044033330  ',
+'   00000000000   ',
+'     0  0  0     '];
+function Bee({x,y,f,big=1,flip=false}){
+ const color=['#20132d','#8ae2ee','#fffce8','#ffda52','#e58d26','#ff733d'];
+ return <g transform={`translate(${x} ${y}) scale(${flip?-big:big} ${big})`}>
+   {beeArt.flatMap((row,r)=>row.split('').map((c,i)=>c===' '?null:
+     <rect key={r*50+i} x={i-8} y={r-7+(r<5?Math.round(1.5*Math.sin(f*1.4)):0)} width={1.05} height={1.05} fill={color[+c]}/>))}
+ </g>
+}
+export function Hive({f,style}){
+ const count= Math.round(Math.min(1,Math.max(0,(f-23)/27))*22);
+ const x=88+48*Math.sin((f-20)*.054);
+ return <div style={{overflow:'hidden',position:'absolute',borderRadius:24,background:'#3d215a',border:'3px solid #896350',...style}}>
+ <svg width="100%" height="100%" viewBox="0 0 300 132" preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges">
+ <defs>
+  <linearGradient id="hive" x2="0%" y2="100%"><stop stopColor="#201533"/><stop offset=".52" stopColor="#7c3447"/><stop offset="1" stopColor="#ffab3b"/></linearGradient>
+  <pattern id="hex" width="24" height="14" patternUnits="userSpaceOnUse"><path d="M-4 0L4 0L8 7L4 14H-4M8 7H16L20 0H28M16 7L20 14H28" fill="none" stroke="#ffaa43" strokeWidth=".6"/></pattern>
+  <pattern id="seats" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M1 0H4V3H1Z" fill="#ffb554"/><path d="M5 3H7V5H5Z" fill="#ffdba1"/></pattern>
+ </defs>
+ <rect width="300" height="132" fill="url(#hive)"/>
+ <rect width="300" height="132" fill="url(#hex)" opacity=".28"/>
+ {[0,1].map(i=><g key={i} transform={i?'translate(300 0) scale(-1 1)':''}>
+   <path d="M16 8L120 114L165 114L50 8Z" fill="#ffe18c" opacity=".11"/>
+   <path d="M0 100V60L128 85V105Z" fill="#291c36"/><path d="M0 100V65L126 90V102Z" fill="url(#seats)" opacity=".45"/>
+   <path d="M0 60L125 85" stroke="#ffb641" strokeWidth="2"/>
+   <rect x="30" y="15" width="4" height="52" fill="#291c36"/>
+   <rect x="9" y="6" width="44" height="14" fill="#231d30"/>
+   {[0,1,2,3,4].map(n=><rect key={n} x={12+n*8} y={9} width="6" height="8" fill="#fffbd1"/>)}
+ </g>)}
+ <rect x="86" y="10" width="128" height="25" rx="2" fill="#181429" stroke="#ffce51" strokeWidth="1"/>
+ <text x="150" y="26" textAnchor="middle" fill="#fff3ac" style={{fontFamily:'Press Start 2P',fontWeight:400,fontSize:8.4}}>HIVE ARENA</text>
+ <rect y="99" width="300" height="35" fill="#21142e"/>
+ <path d="M0 102H300" stroke="#ffdd56" strokeWidth="5"/>
+ <path d="M0 108H300" stroke="#b95737" strokeWidth="4"/>
+ <rect y="112" width="300" height="20" fill="url(#hex)" opacity=".55"/>
+ {Array.from({length:count},(_,i)=><Bee key={i} f={f+i} x={150+136*Math.sin(i*40+f*.046)} y={62+27*Math.cos(i*7+f*.078)} big={.45+.28*(i%3)} flip={i%2}/>)}
+ <Bee x={x} y={61+9*Math.sin(f*.12)} f={f} big={2.7}/>
+ <Bee x={300-x} y={64+10*Math.cos(f*.11)} f={f+3} big={2.7} flip/>
+ {x>126&&<g transform={`translate(150 61) rotate(${f*7})`}><path d="M0 -25L4 -7L18 -19L9 -2L24 0L8 5L15 20L0 9L-7 21L-8 6L-24 7L-9 -3L-16 -17L-3 -8Z" fill="#fffbc2" stroke="#ff773b" strokeWidth="2"/></g>}
+ </svg>
+ <div style={{position:'absolute',inset:0,background:'repeating-linear-gradient(transparent 0 4px,#09061a16 4px 6px)'}}/>
+ </div>
+}

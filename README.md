@@ -6,7 +6,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-54d8ae)](LICENSE)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-ff693f)](macOS/README.md)
 
-[Watch the 15-second demo with sound](https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/rage-prompt.mp4) · [Get the source installer](https://github.com/ba703863/xqc-prompt/releases/latest) · [Setup and privacy](macOS/README.md)
+[Watch MEGA COOK / SWARM](https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/mega-cook-swarm.mp4) · [15-second cut](https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/rage-prompt.mp4) · [Get the source installer](https://github.com/ba703863/xqc-prompt/releases/latest) · [Setup and privacy](macOS/README.md)
 
 <p align="center"><a href="https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/rage-prompt.mp4"><img src="https://raw.githubusercontent.com/ba703863/xqc-prompt/main/media/demo.gif" width="392" alt="A pixel game keeps dealing damage while paused. Rage Prompt turns a six-word bug report into a spoken gamer reaction and preserves the original task."></a></p>
 
@@ -18,7 +18,7 @@ Your Mac has a few more.
 
 > I hit pause and I'm still taking damage! What the hell, bot, did you put the enemies on a different clock? — Fix pause. Enemies still hit me.
 
-That line came from Codex. The demo uses the original synthetic Streamer voice, an illustrated editor, and a fictional drama leaderboard. No coding benchmark was run.
+That line came from Codex. The demos use the unofficial synthetic xQc · AI fan preset, an illustrated editor, and a fictional drama leaderboard. No coding benchmark was run.
 
 For a bigger reaction, try **“Mega cook the boss entrance”** or **“A swarm of bees just followed me into the shop.”**
 
