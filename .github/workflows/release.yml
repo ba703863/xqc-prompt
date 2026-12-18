@@ -24,7 +24,7 @@ jobs:
       - name: Run tests and package source
         run: |
           ./macOS/test.sh
-          UNIVERSAL=1 ./macOS/build.sh
+          ./macOS/Tests/build-ci.sh
           ./macOS/test-signing.sh
           archive="$(./macOS/package-source.sh)"
           unzip -tq "$archive"

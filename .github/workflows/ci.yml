@@ -42,7 +42,7 @@ jobs:
       - name: Build universal macOS app with a runner-local identity
         run: |
           swift --version
-          UNIVERSAL=1 ./macOS/build.sh
+          ./macOS/Tests/build-ci.sh
           xcrun lipo -verify_arch arm64 x86_64 'macOS/.build/Rage Prompt.app/Contents/MacOS/RagePrompt'
           codesign --verify --strict --all-architectures 'macOS/.build/Rage Prompt.app'
       - name: Check fresh installs and upgrades

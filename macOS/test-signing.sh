@@ -18,13 +18,17 @@ before="$(/usr/bin/security list-keychains -d user)"
 password="$(/usr/bin/openssl rand -hex 24)"
 /usr/bin/security create-keychain -p "$password" "$fixture"
 /usr/bin/security unlock-keychain -p "$password" "$fixture"
-unset password SIGN_IDENTITY
+unset SIGN_IDENTITY
 
 # Only substitute the location of the keychain and fingerprint for this test.
 # The certificate creation and signing paths are the production functions.
 user_signing_keychain() { echo "$fixture"; }
 local_sign() ( HOME="$work/test user"; sign_companion "$1" build; )
 
+# Provision only this disposable Keychain for non-interactive codesign.
+( HOME="$work/test user"; select_local_signer )
+/usr/bin/security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$fixture" >/dev/null
+unset password
 first="$work/first.app"
 second="$work/second.app"
 legacy="$work/legacy.app"

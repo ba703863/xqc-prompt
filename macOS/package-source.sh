@@ -13,7 +13,7 @@ mkdir -p "$root/macOS/"{Sources,Tests,Voice}
 cp LICENSE README.md Rage-Prompt-Research.md index.html test.cjs "$root/"
 cp macOS/{Icon.swift,Info.plist,Install.command,README.md,TESTING.md,*.sh} "$root/macOS/"
 cp macOS/Sources/*.swift "$root/macOS/Sources/"
-cp macOS/Tests/*.{swift,py} "$root/macOS/Tests/"
+cp macOS/Tests/*.{swift,py,sh} "$root/macOS/Tests/"
 cp macOS/Voice/{install.sh,make_profile.py,streamer.py} "$root/macOS/Voice/"
 target="$PWD/macOS/.build/$name Source.zip"
 (cd "$stage"; /usr/bin/zip -qr -X source.zip "$name")
