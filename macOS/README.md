@@ -90,6 +90,6 @@ Neural voices run through [MLX Audio](https://github.com/Neywa-Labs/mlx-audio) o
 "$HOME/Library/Application Support/Rage Prompt/venv/bin/python" macOS/Tests/voice_test.py
 ```
 
-The native and live CLI tests use a simulated composer to cover edit, verification, submission, cancellation, preview, duplicate gestures and speech ordering. They do not send a message to either service. The voice test runs the installed Python worker in English and Chinese.
+The native tests simulate the editor and model without sending data to a service. The optional live CLI tests send invented drafts to the real models and use a simulated editor for submission. The voice test runs the installed Python worker in English and Chinese.
 
 To remove the companion, quit it, remove its Accessibility entry and move the app to the Trash. The models and optional voice references live in `~/Library/Application Support/Rage Prompt/`. Save any custom files you want to keep before removing that folder.

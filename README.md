@@ -1,24 +1,57 @@
 # Rage Prompt
 
-## macOS companion
+**Give the Send button a temper.** A macOS companion for Codex and Claude Code.
 
-[Install and use the Dock and menu bar app](macOS/README.md) to generate a fresh reaction with the matching signed-in Codex or Claude CLI in the Codex or Claude Code desktop composer, submit it and play a local voice. The macOS app includes an optional unofficial AI voice preset. The separate browser prototype below uses device voices.
+[![CI](https://github.com/ba703863/xqc-prompt/actions/workflows/ci.yml/badge.svg)](https://github.com/ba703863/xqc-prompt/actions/workflows/ci.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-54d8ae)](LICENSE)
+[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-ff693f)](macOS/README.md)
 
-To install or update from source, quit Rage Prompt and run [macOS/Install.command](macOS/Install.command). The installer reuses one local signing identity per Mac user. Grant Accessibility on first use. Switching from an older ad hoc build may require one final approval. See [signing and release instructions](macOS/README.md#keeping-accessibility-permission-across-updates) for prebuilt distribution.
+[Watch the 15-second demo with sound](https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/rage-prompt.mp4) · [Get the source installer](https://github.com/ba703863/xqc-prompt/releases/latest) · [Setup and privacy](macOS/README.md)
 
-## Browser prototype v2
+<p align="center"><a href="https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/rage-prompt.mp4"><img src="https://raw.githubusercontent.com/ba703863/xqc-prompt/main/media/demo.gif" width="392" alt="A pixel game keeps dealing damage while paused. Rage Prompt turns a six-word bug report into a spoken gamer reaction and preserves the original task."></a></p>
 
-An original rage-streamer-inspired game development prompt tool. Open index.html in a browser. No keys, install, or server needed. Input is preserved in the generated prompt. All three heat levels directly roast the fictional coding AI with uncensored profanity. Heat changes intensity, not whether it swears. The play button reads the rage prompt, and a separate clean coding brief can be copied. English and Chinese inputs get matching roast text. Speech uses only voices that the browser reports as local. No available voices? Try desktop Chrome or another installed voice.
+You type six words.
 
-## Research
-- [Official full stream](https://kick.com/xqc/videos/01a270cd-fac8-71fa-94f6-f3f3c0af0ee8)
-- [Official edited video](https://www.youtube.com/watch?v=xn62VNS-IsM): 5:58 playtest, 13:27 new game, 33:56 motion capture, 43:39 overhaul.
-- [YouTube transcript instructions](https://support.google.com/youtube/answer/15930243), where captions exist.
-- Takeaway: Playtest, name the visible issue, demand a concrete correction, replay. Keep the energetic performance separate from the exact request. No transcripts or voice likeness assets are bundled.
+> Fix pause. Enemies still hit me.
 
-## Optional browser voice or LLM upgrade
-For a more dramatic original voice, try [Qwen3-TTS VoiceDesign](https://github.com/QwenLM/Qwen3-TTS) locally or [ElevenLabs Voice Design](https://elevenlabs.io/docs/eleven-creative/voices/voice-design/) as a hosted option. Neither is integrated into the browser prototype. Original performance direction: "Fast arcade playtester, sharply clipped emphasis, sudden irritated pauses, brief incredulous bursts. Keep the actionable instructions clear. No imitation of a real person." Use any actual person's recognizable voice only with authorization.
+Your Mac has a few more.
 
-Optional LLM system instruction: "Rewrite the user task as a heated game playtest note, then include the exact unmodified task as a separate block. Direct an unmistakable insult and at least one uncensored swear word at the fictional coding AI in every output. Do not direct it at real people or protected groups. Do not add requirements, drop constraints, claim a test passed, or act on the task. End with one concrete retest. Use an original voice and phrasing."
+> I hit pause and I'm still taking damage! What the hell, bot, did you put the enemies on a different clock? — Fix pause. Enemies still hit me.
 
-Run node test.cjs from this directory for the local rewrite tests.
+That line came from Codex. The demo uses the original synthetic Streamer voice, an illustrated editor, and a fictional drama leaderboard. No coding benchmark was run.
+
+## Try it
+
+1. Use a Mac running macOS 14 or later with a Swift compiler and the macOS 26 SDK or newer. Sign in to the Codex or Claude CLI for the corresponding desktop app.
+2. Unzip the [source installer](https://github.com/ba703863/xqc-prompt/releases/latest) and run `macOS/Install.command`. Or build from a checkout.
+
+   ```sh
+   git clone https://github.com/ba703863/xqc-prompt.git
+   cd xqc-prompt
+   ./macOS/Install.command
+   ```
+
+3. Enter a throwaway line under **Try a rewrite**. Click **Try Codex** or **Try Claude**, then **Play**. A Mac voice works out of the box.
+4. Enable **Accessibility** for Rage Prompt to rewrite in the desktop composer. Try **Preview only** first. Check for the solid flame before pressing Send. Unrecognized fields and gestures pass through to the original app.
+
+On supported drafts, the app generates a reaction, puts the exact original request after it, verifies the editor contents and presses Send once. Press Esc while rewriting to cancel. Choose the full message, just the reaction, or silence. Close the window to keep the app running in the Dock and menu bar.
+
+## What leaves the Mac?
+
+In **Matching app** mode the draft goes to the corresponding signed-in CLI for an extra model request. This uses your account quota, including for preview. **On-device model** uses Apple Foundation Models where available. The coding app still sends the final message to its usual service. Speech synthesis runs locally. Use Pause for sensitive drafts.
+
+AI-generated text can get details wrong and can contain profanity. Review important messages. [Read the permission and data flow guide](macOS/README.md#language-models).
+
+## Voices and updates
+
+The optional [neural voice setup](macOS/README.md#install-from-source) includes an original Streamer voice, a custom reference option and an unofficial synthetic xQc fan preset. This is an independent fan project. It has no affiliation with or endorsement from xQc, OpenAI or Anthropic. No voice model weights or personal recordings are included in the source installer.
+
+Quit Rage Prompt and rerun the installer to update. Local builds reuse a per-user signing identity in Keychain to retain Accessibility access. [See signing details](macOS/README.md#keeping-accessibility-permission-across-updates).
+
+## Contribute
+
+Found a bug that deserves a rant? [Open an issue](https://github.com/ba703863/xqc-prompt/issues/new) with a harmless example. For changes, [submit a PR](https://github.com/ba703863/xqc-prompt/blob/main/CONTRIBUTING.md). Start with the [test record](macOS/TESTING.md), [style examples](macOS/Sources/StyleGuide.swift) or [demo source](https://github.com/ba703863/xqc-prompt/tree/main/promo).
+
+The [standalone web prototype](index.html) runs offline with preset lines and browser voices. It is separate from the Mac companion.
+
+[MIT license](LICENSE) · [Security reports](https://github.com/ba703863/xqc-prompt/blob/main/SECURITY.md) · [Project background](Rage-Prompt-Research.md)
