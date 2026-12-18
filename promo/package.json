@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "render": "remotion render src.jsx Launch out/rage-prompt.mp4 --codec h264 --pixel-format yuv420p --crf 16 --audio-codec aac --concurrency 4",
-    "poster": "remotion still src.jsx Launch out/poster.png --frame 9"
+    "poster": "remotion still src.jsx Launch out/poster.png --frame 9",
+    "swarm": "remotion render src.jsx Swarm out/mega-cook-swarm.mp4 --codec h264 --pixel-format yuv420p --crf 16 --audio-codec aac --concurrency 4"
   },
   "dependencies": {
     "@fontsource/anton": "5.3.1",
