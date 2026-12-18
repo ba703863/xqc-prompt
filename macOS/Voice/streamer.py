@@ -14,7 +14,7 @@ import mlx.core as mx
 import numpy as np
 from mlx_audio.tts.utils import load_model
 
-ROOT = Path.home() / "Library/Application Support/Rage Prompt"
+ROOT = Path(os.environ.get("RAGE_VOICE_ROOT", Path.home() / "Library/Application Support/Rage Prompt"))
 STYLE = (
     "An original male gamer in his late twenties, live on a close headset mic. "
     "Bright, slightly nasal raspy tenor, breathless and very fast. Sharp clipped "

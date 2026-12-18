@@ -1,3 +1,14 @@
+# macOS 2.3.0 DMG and voice setup
+
+Tested on Apple silicon with macOS 27.2.1. Intel was cross-compiled and signature-checked only.
+
+- Built a universal app, checked signing compatibility against 2.2.3 and mounted the compressed image read-only. Checked the Applications shortcut, app contents and signatures of both architectures after copying the app out.
+- Installed the private runtime and prebuilt dependencies in an empty test location with developer tools disabled in the test environment. Resolved the pinned wheels for a macOS 14 arm64 target. A physical Mac running macOS 14 was not tested.
+- Used the Swift setup controller with an isolated preference domain. Paused a live model download at 5%, recreated the controller, resumed it and checked local synthesis and reuse on the next launch.
+- Tested English, Chinese, interruption and restart with the actual speech worker and a silent output device. Tested damaged downloads, interrupted transfers, ignored byte ranges and cached files with offline fixtures.
+
+Run `./macOS/test.sh` and `python3 macOS/Tests/download_test.py` (Python 3.11+) for the offline checks. For a live first launch, pass the packaged app's `Contents/Resources` and a new empty test directory as the two arguments to `macOS/.build/setup-tests` after running the native checks. This downloads about 2.5 GB and leaves the test installation in that directory.
+
 # macOS signing and update tests
 
 Checked on macOS 27.2.1 on December 17, 2026.

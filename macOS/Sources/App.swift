@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 @MainActor final class Settings: ObservableObject {
-    let monitor = Monitor(), voice = Voice()
+    let monitor = Monitor(), voice = Voice(), voiceSetup = VoiceSetup()
     private let defaults = UserDefaults.standard
     private let feedback = RewriteFeedback()
     private var timer: Timer?
@@ -21,7 +21,15 @@ import SwiftUI
     private var sampleTask: Task<Void, Never>?
     @Published var sampleInput = "Fix the jump. It feels too floaty." { didSet { clearSample() } }
     @Published var key = ReturnMode.plain { didSet { apply() } }
-    @Published var mode = VoiceMode.streamer { didSet { apply() } }
+    @Published var mode = VoiceMode.streamer {
+        didSet {
+            guard !loading else { return }
+            defaults.removeObject(forKey: "selectFanAfterSetup")
+            defaults.set(mode.rawValue, forKey: "mode")
+            // A background download completing must never cancel a pending Send.
+            applyVoice()
+        }
+    }
     @Published var full = true { didSet { apply() } }
     var refreshIcon: () -> Void = {}
     func clearSample() {
@@ -64,8 +72,13 @@ import SwiftUI
         paused = defaults.bool(forKey: "paused")
         preview = defaults.bool(forKey: "preview")
         key = ReturnMode(rawValue: defaults.integer(forKey: "key")) ?? .plain
+        if defaults.object(forKey: "mode") == nil {
+            defaults.set(true, forKey: "selectFanAfterSetup")
+        }
         mode = VoiceMode(rawValue: defaults.integer(forKey: "mode")) ?? .streamer
-        if mode == .streamer, voice.installed(.fan), !defaults.bool(forKey: "fanConfigured") {
+        if voice.installed(.fan) && (defaults.bool(forKey: "selectFanAfterSetup") ||
+            (mode == .streamer && !defaults.bool(forKey: "fanConfigured"))) {
+            defaults.removeObject(forKey: "selectFanAfterSetup")
             mode = .fan
             defaults.set(true, forKey: "fanConfigured")
         }
@@ -90,8 +103,17 @@ import SwiftUI
             guard let self, !self.monitor.delivery.busy else { return }
             self.lastAction = label
         }
+        voiceSetup.onReady = { [weak self] in
+            guard let self else { return }
+            self.defaults.set(true, forKey: "fanConfigured")
+            if self.defaults.bool(forKey: "selectFanAfterSetup") {
+                self.mode = .fan
+            }
+            if !self.monitor.delivery.busy { self.lastAction = "xQc · AI is ready for offline playback" }
+        }
         loading = false
         apply()
+        voiceSetup.firstLaunch()
         timer = Timer.scheduledTimer(withTimeInterval: 0.32, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.poll() }
         }
@@ -121,12 +143,16 @@ import SwiftUI
         }
         monitor.returnMode = key
         monitor.options = DeliveryOptions(previewOnly: preview, online: online)
+        applyVoice()
+        poll()
+        refreshIcon()
+    }
+
+    private func applyVoice() {
         if mode != voice.mode || paused { voice.stop(); voice.shutdownWorker() }
         voice.mode = mode
         voice.full = full
         if trusted && !paused { voice.warm() }
-        poll()
-        refreshIcon()
     }
 
     func requestAccess() {
@@ -179,6 +205,38 @@ private struct SwitchRow: View {
             }.contentShape(Rectangle())
         }.buttonStyle(.plain)
             .accessibilityRepresentation { Toggle(title, isOn: $enabled).toggleStyle(.switch) }
+    }
+}
+
+private struct VoiceDownload: View {
+    @ObservedObject var setup: VoiceSetup
+    var body: some View {
+        if !VoiceSetup.supported {
+            Text("The xQc · AI voice requires Apple silicon. Mac voices are available here.")
+                .font(.caption).foregroundStyle(.secondary)
+        } else if setup.stage != .idle && setup.stage != .ready {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(setup.stage.message).fontWeight(.semibold)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text("xQc · AI fan voice · About 2.5 GB to download")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 1)
+                    if setup.stage.running {
+                        Button("Pause download") { setup.stop(pause: true) }
+                    } else {
+                        Button(setup.stage == .paused ? "Resume" : "Retry") { setup.start() }
+                    }
+                }
+                if case let .model(percent) = setup.stage {
+                    ProgressView(value: Double(percent), total: 100)
+                } else if setup.stage.running {
+                    ProgressView().progressViewStyle(.linear)
+                }
+            }.padding(11).background(ember.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+        }
     }
 }
 
@@ -286,6 +344,7 @@ struct ControlRoom: View {
                 Spacer()
                 Text("ON DEVICE").font(.system(size: 10, weight: .medium, design: .monospaced)).foregroundStyle(mint)
             }
+            VoiceDownload(setup: state.voiceSetup)
             HStack {
                 Picker("Voice", selection: $state.mode) {
                     ForEach([VoiceMode.fan, .custom, .streamer, .device, .muted], id: \.self) { mode in
@@ -297,6 +356,12 @@ struct ControlRoom: View {
                     Text("Full prompt").tag(true)
                     Text("Reaction only").tag(false)
                 }.fixedSize().disabled(state.mode == .muted)
+                Button {
+                    state.voice.speak(Rewrite("Build a bee arena.", line: "MEGA COOK! SWARM! An arena for the bees?", destination: .codex))
+                } label: {
+                    Label("Test voice", systemImage: "speaker.wave.2.fill")
+                        .labelStyle(.iconOnly)
+                }.help("Test voice without calling a model").disabled(state.mode == .muted)
                 Button("Stop", systemImage: "stop.fill", action: state.stop)
             }
             if state.mode == .fan {
@@ -428,6 +493,7 @@ struct ControlRoom: View {
         return true
     }
     func applicationWillTerminate(_ notification: Notification) {
+        state?.voiceSetup.stop(pause: false)
         state?.clearSample()
         state?.monitor.delivery.cancel()
         state?.monitor.disconnect()

@@ -28,6 +28,7 @@ jobs:
         run: |
           for file in macOS/*.sh macOS/Install.command macOS/Tests/*.sh macOS/Voice/*.sh; do bash -n "$file"; done
           python3 -m compileall -q macOS/Voice macOS/Tests
+          python3 macOS/Tests/download_test.py
           test -x macOS/Install.command
   mac:
     name: macOS build and tests

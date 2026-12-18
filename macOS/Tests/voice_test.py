@@ -24,7 +24,7 @@ class Capture:
 sd.OutputStream = Capture
 runpy.run_path(sys.argv.pop(1), run_name="__main__")
 """
-with subprocess.Popen([sys.executable, "-I", "-u", "-c", child, str(app), "--profile", "xqc"],
+with subprocess.Popen([sys.executable, "-IB", "-u", "-c", child, str(app), "--profile", "xqc"],
                       text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as worker:
     def expect(label):
         while True:

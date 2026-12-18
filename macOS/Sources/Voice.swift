@@ -18,7 +18,7 @@ enum VoiceMode: Int {
 
 @MainActor final class Voice {
     private let synth = AVSpeechSynthesizer()
-    private let folder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Rage Prompt")
+    private let files = VoiceFiles.standard
     private var worker: Process?
     private var input: FileHandle?
     private var buffer = Data()
@@ -30,29 +30,26 @@ enum VoiceMode: Int {
     var mode = VoiceMode.streamer
     var full = true
 
-    private var python: URL { folder.appendingPathComponent("venv/bin/python") }
     func installed(_ selection: VoiceMode) -> Bool {
-        guard let profile = selection.profile else { return true }
-        let model = selection == .streamer ? "voice" : "base"
-        var files = ["model.safetensors", "speech_tokenizer/model.safetensors"].map { model + "/" + $0 }
-        if selection != .streamer {
-            files += ["voice.wav", "transcript.txt"].map { "profiles/" + profile + "/" + $0 }
-        }
-        return FileManager.default.isExecutableFile(atPath: python.path) && files.allSatisfy {
-            FileManager.default.fileExists(atPath: folder.appendingPathComponent($0).path)
-        }
+        selection.profile == nil || files.runtime(selection) != nil
     }
 
     func warm() {
-        guard let profile = mode.profile, installed(mode), worker == nil,
+        guard let profile = mode.profile, worker == nil, let runtime = files.runtime(mode),
               let script = Bundle.main.url(forResource: "streamer", withExtension: "py") else { return }
         let process = Process(), incoming = Pipe(), outgoing = Pipe()
-        process.executableURL = python
-        process.arguments = ["-I", "-u", script.path, "--profile", profile]
+        process.executableURL = runtime.python
+        process.arguments = ["-IB", "-u", script.path, "--profile", profile]
+        process.environment = [
+            "HOME": FileManager.default.homeDirectoryForCurrentUser.path,
+            "RAGE_VOICE_ROOT": runtime.directory.path,
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "LANG": "en_US.UTF-8",
+            "TMPDIR": FileManager.default.temporaryDirectory.path
+        ]
         process.standardInput = incoming
         process.standardOutput = outgoing
         process.standardError = FileHandle.nullDevice
-        process.currentDirectoryURL = folder
+        process.currentDirectoryURL = runtime.directory
         outgoing.fileHandleForReading.readabilityHandler = { [weak self, weak process] file in
             let bytes = file.availableData
             if bytes.isEmpty { file.readabilityHandler = nil; return }
