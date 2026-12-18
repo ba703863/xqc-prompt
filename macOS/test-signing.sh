@@ -17,6 +17,14 @@ trap cleanup_fixture EXIT
 before="$(/usr/bin/security list-keychains -d user)"
 password="$(/usr/bin/openssl rand -hex 24)"
 /usr/bin/security create-keychain -p "$password" "$fixture"
+if [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+    # On ephemeral hosted runners, codesign can require a complete search
+    # path even when its --keychain option is supplied explicitly.
+    saved=()
+    while IFS= read -r item; do saved+=("$item"); done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"//;s/"$//')
+    security list-keychains -d user -s "$fixture" "${saved[@]}"
+fi
+security set-keychain-settings -lut 7200 "$fixture"
 /usr/bin/security unlock-keychain -p "$password" "$fixture"
 unset SIGN_IDENTITY
 

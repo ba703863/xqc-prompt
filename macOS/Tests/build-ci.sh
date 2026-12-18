@@ -14,6 +14,14 @@ cleanup() {
 trap cleanup EXIT
 password="$(/usr/bin/openssl rand -hex 24)"
 security create-keychain -p "$password" "$chain"
+if [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+    # On ephemeral hosted runners, codesign can require a complete search
+    # path even when its --keychain option is supplied explicitly.
+    saved=()
+    while IFS= read -r item; do saved+=("$item"); done < <(security list-keychains -d user | sed -E 's/^[[:space:]]*"//;s/"$//')
+    security list-keychains -d user -s "$chain" "${saved[@]}"
+fi
+security set-keychain-settings -lut 7200 "$chain"
 security unlock-keychain -p "$password" "$chain"
 create_local_signer "$chain"
 security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$chain" >/dev/null

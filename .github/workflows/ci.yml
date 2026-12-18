@@ -43,7 +43,8 @@ jobs:
         run: |
           swift --version
           ./macOS/Tests/build-ci.sh
-          xcrun lipo -verify_arch arm64 x86_64 'macOS/.build/Rage Prompt.app/Contents/MacOS/RagePrompt'
+          arches="$(xcrun lipo -archs 'macOS/.build/Rage Prompt.app/Contents/MacOS/RagePrompt')"
+          [[ " $arches " == *" arm64 "* && " $arches " == *" x86_64 "* ]]
           codesign --verify --strict --all-architectures 'macOS/.build/Rage Prompt.app'
       - name: Check fresh installs and upgrades
         run: ./macOS/test-signing.sh
