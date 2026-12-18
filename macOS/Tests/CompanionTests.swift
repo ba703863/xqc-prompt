@@ -4,10 +4,18 @@ import AppKit
 final class TestComposer: Composer {
     var destination = Destination.claude
     var isCurrent = true
-    var text: String?
+    private var stored: String?
+    var text: String? {
+        get {
+            if log.last == "edit" { readsAfterEdit += 1 }
+            return stored
+        }
+        set { stored = newValue }
+    }
     var writeOK = true, pressOK = true, corrupt = false
     var clearOnPress = true
     var editorReadback: String?
+    var readsAfterEdit = 0
     var submissions: [String] = []
     var log: [String] = []
     init(_ draft: String) { text = draft }
@@ -27,6 +35,16 @@ final class TestComposer: Composer {
 }
 
 @main struct Tests {
+    // CI can coalesce timers. Wait for a state transition, never assume
+    // that a 4 ms dispatch timer fired exactly four milliseconds later.
+    @MainActor static func waitUntil(_ condition: () -> Bool, line: UInt = #line) async {
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !condition() {
+            precondition(ContinuousClock.now < deadline, "Timed out at line \(line)")
+            try! await Task.sleep(for: .milliseconds(5))
+        }
+    }
+
     @MainActor static func main() async {
         let draft = "Fix the jump.\n\nKeep height at 90 px.  \n\tlet emoji = \"🕹️\""
         let chinese = "修复跳跃，别改高度。"
@@ -111,7 +129,7 @@ final class TestComposer: Composer {
             var spoken = ""
             route.voice = { spoken = $0.text }
             route.start(editor, options: DeliveryOptions(previewTime: 0.01))
-            try! await Task.sleep(for: .milliseconds(65))
+            await waitUntil { !route.busy }
             precondition(editor.submissions == [spoken] && spoken.hasPrefix(good) && spoken.hasSuffix(draft))
         }
         var voices: [String] = []
@@ -120,7 +138,7 @@ final class TestComposer: Composer {
         precondition(!delivery.start(TestComposer("/clear"), options: instant))
         precondition(delivery.start(composer, options: instant))
         precondition(delivery.start(composer, options: instant))
-        try! await Task.sleep(for: .milliseconds(100))
+        await waitUntil { !delivery.busy }
         precondition(composer.submissions == voices && voices.count == 1)
         precondition(composer.log == ["edit", "press", "voice"])
         precondition(voices[0].hasSuffix(draft))
@@ -130,16 +148,16 @@ final class TestComposer: Composer {
             field.pressOK = scenario != "press failure"
             field.corrupt = scenario == "corrupt"
             delivery.start(field, options: instant)
-            try! await Task.sleep(for: .milliseconds(12))
+            await waitUntil { !field.log.isEmpty }
             if scenario == "focus" { field.isCurrent = false }
             if scenario == "typing" { field.text = "A different message" }
             if scenario == "cancel" { delivery.cancel() }
-            try! await Task.sleep(for: .milliseconds(65))
+            await waitUntil { !delivery.busy }
             precondition(field.submissions.isEmpty && voices.count == 1 && !delivery.busy)
         }
         let test = TestComposer(chinese)
         delivery.start(test, options: DeliveryOptions(previewOnly: true, online: false, previewTime: 0.01))
-        try! await Task.sleep(for: .milliseconds(60))
+        await waitUntil { !delivery.busy }
         precondition(test.submissions.isEmpty && voices.last == test.text && voices.count == 2)
         precondition(!delivery.start(test, options: instant))
         delivery.generate = { _ in
@@ -149,18 +167,18 @@ final class TestComposer: Composer {
         delivery.timeout = 0.03
         let slow = TestComposer(draft)
         delivery.start(slow, options: DeliveryOptions(previewTime: 0.01))
-        try! await Task.sleep(for: .milliseconds(170))
+        await waitUntil { !delivery.busy }
         precondition(slow.submissions.isEmpty && slow.text == draft && voices.count == 2)
         let late = TestComposer(draft)
         delivery.start(late, options: DeliveryOptions(previewTime: 0.01))
         late.text = "New draft"
-        try! await Task.sleep(for: .milliseconds(100))
+        await waitUntil { !delivery.busy }
         precondition(late.log.isEmpty && late.text == "New draft")
         delivery.timeout = 1.0
         delivery.generate = { _ in nil }
         let noResponse = TestComposer(draft)
         delivery.start(noResponse, options: DeliveryOptions())
-        try! await Task.sleep(for: .milliseconds(50))
+        await waitUntil { !delivery.busy }
         precondition(!delivery.busy && noResponse.log.isEmpty && noResponse.text == draft)
         var calls: [Bool] = []
         delivery.generate = { query in
@@ -169,7 +187,7 @@ final class TestComposer: Composer {
         }
         let retry = TestComposer(draft)
         delivery.start(retry, options: DeliveryOptions(previewTime: 0.01))
-        try! await Task.sleep(for: .milliseconds(80))
+        await waitUntil { !delivery.busy }
         precondition(calls == [true, false] && retry.submissions.count == 1)
         precondition(retry.submissions[0].hasPrefix("Local jump quip") && retry.submissions[0].hasSuffix(draft))
         delivery.generate = generator
@@ -183,7 +201,7 @@ final class TestComposer: Composer {
             let field = TestComposer("added")
             field.editorReadback = echo
             delivery.start(field, options: instant)
-            try! await Task.sleep(for: .milliseconds(90))
+            await waitUntil { !delivery.busy }
             precondition(field.log == ["edit"] && field.submissions.isEmpty)
             precondition(!delivery.busy && voices.count == before)
             precondition(lastStatus.contains("verify"))
@@ -192,16 +210,16 @@ final class TestComposer: Composer {
         lagging.editorReadback = "slow editor"
         delivery.generate = { _ in "Why is the editor napping?" }
         delivery.start(lagging, options: DeliveryOptions(previewTime: 0.01, readbackInterval: 0.04))
-        try! await Task.sleep(for: .milliseconds(60))
+        await waitUntil { lagging.readsAfterEdit > 0 }
         precondition(lagging.log == ["edit"])
         lagging.text = "Why is the editor napping?\n\nslow editor"
-        try! await Task.sleep(for: .milliseconds(110))
+        await waitUntil { !delivery.busy }
         precondition(lagging.log == ["edit", "press"] && voices.count == before + 1)
         delivery.generate = generator
         let stale = TestComposer("RP-CODEX-OK")
         stale.clearOnPress = false
         delivery.start(stale, options: instant)
-        try! await Task.sleep(for: .milliseconds(1500))
+        await waitUntil { lastStatus.contains("draft is still there") }
         precondition(stale.log == ["edit", "press"] && stale.submissions.count == 1)
         precondition(voices.count == before + 1 && lastStatus.contains("draft is still there"))
         for i in 0..<100 {
@@ -210,7 +228,7 @@ final class TestComposer: Composer {
             let saved = stress.text!
             for _ in 0..<5 { delivery.start(stress, options: DeliveryOptions(previewTime: 0.002)) }
             if i % 4 == 0 { delivery.cancel() }
-            try! await Task.sleep(for: .milliseconds(12))
+            await waitUntil { !delivery.busy }
             if i % 4 == 0 { precondition(stress.log.isEmpty) }
             else { precondition(stress.submissions.count == 1 && stress.submissions[0].hasSuffix(saved)) }
         }
