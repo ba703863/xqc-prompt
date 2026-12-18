@@ -6,7 +6,7 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-54d8ae)](LICENSE)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-ff693f)](macOS/README.md)
 
-[Watch MEGA COOK / SWARM](https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/mega-cook-swarm.mp4) · [15-second cut](https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/rage-prompt.mp4) · [Get the source installer](https://github.com/ba703863/xqc-prompt/releases/latest) · [Setup and privacy](macOS/README.md)
+[Watch MEGA COOK / SWARM](https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/mega-cook-swarm.mp4) · [15-second cut](https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/rage-prompt.mp4) · **[Download the Mac app](https://github.com/ba703863/xqc-prompt/releases/download/v2.3.0/Rage-Prompt.dmg)** · [Setup and privacy](macOS/README.md)
 
 <p align="center"><a href="https://github.com/ba703863/xqc-prompt/raw/refs/heads/main/media/rage-prompt.mp4"><img src="https://raw.githubusercontent.com/ba703863/xqc-prompt/main/media/demo.gif" width="392" alt="A pixel game keeps dealing damage while paused. Rage Prompt turns a six-word bug report into a spoken gamer reaction and preserves the original task."></a></p>
 
@@ -22,19 +22,16 @@ That line came from Codex. The demos use the unofficial synthetic xQc · AI fan 
 
 For a bigger reaction, try **“Mega cook the boss entrance”** or **“A swarm of bees just followed me into the shop.”**
 
-## Try it
+## Install on Mac
 
-1. Use a Mac running macOS 14 or later with a Swift compiler and the macOS 26 SDK or newer. Sign in to the Codex or Claude CLI for the corresponding desktop app.
-2. Unzip the [source installer](https://github.com/ba703863/xqc-prompt/releases/latest) and run `macOS/Install.command`. Or build from a checkout.
+**[Download Rage Prompt v2.3.0 for macOS](https://github.com/ba703863/xqc-prompt/releases/download/v2.3.0/Rage-Prompt.dmg)** · [SHA-256](https://github.com/ba703863/xqc-prompt/releases/download/v2.3.0/Rage-Prompt.dmg.sha256) · [Release notes](https://github.com/ba703863/xqc-prompt/releases/tag/v2.3.0)
 
-   ```sh
-   git clone https://github.com/ba703863/xqc-prompt.git
-   cd xqc-prompt
-   ./macOS/Install.command
-   ```
+1. Open the DMG, drag **Rage Prompt** into **Applications**, then open it from Applications. Requires macOS 14 or later. No Xcode, Homebrew or Python installation needed.
+2. On Apple silicon, **xQc · AI** downloads automatically on first launch. Allow about **2.5 GB of data** and **3.5 GB of free space**. You can pause and resume in **Voice**. Use the speaker button to test without a coding account. A Mac voice works during setup and on Intel Macs.
+3. For **Matching app**, sign in to the [Codex or Claude CLI](macOS/README.md#language-models) that goes with your desktop app. Try a sample under **Try a rewrite**. You can also choose **On-device model** on supported Macs.
+4. Allow **Rage Prompt** in **System Settings → Privacy & Security → Accessibility** to edit drafts. Try **Preview only** first. Check for the solid flame before pressing Send. Unrecognized fields and gestures pass through to the original app.
 
-3. Enter a throwaway line under **Try a rewrite**. Click **Try Codex** or **Try Claude**, then **Play**. A Mac voice works out of the box.
-4. Enable **Accessibility** for Rage Prompt to rewrite in the desktop composer. Try **Preview only** first. Check for the solid flame before pressing Send. Unrecognized fields and gestures pass through to the original app.
+**This release is self-signed and hasn’t been notarized by Apple.** If macOS can’t verify the developer, follow [Apple’s guide](https://support.apple.com/en-us/102445). Only if you trust the download and have checked its [checksum](macOS/README.md#install-the-dmg), try opening the app once, then use **System Settings → Privacy & Security → Open Anyway**. Stop if macOS reports malware or a damaged app. [Build from source](macOS/README.md#install-from-source)
 
 On supported drafts, the app generates a reaction, puts the exact original request after it, verifies the editor contents and presses Send once. Press Esc while rewriting to cancel. Choose the full message, just the reaction, or silence. Close the window to keep the app running in the Dock and menu bar.
 
@@ -46,9 +43,9 @@ AI-generated text can get details wrong and can contain profanity. Review import
 
 ## Voices and updates
 
-The optional [neural voice setup](macOS/README.md#install-from-source) includes an original Streamer voice, a custom reference option and an unofficial synthetic xQc fan preset. This is an independent fan project. It has no affiliation with or endorsement from xQc, OpenAI or Anthropic. No voice model weights or personal recordings are included in the source installer.
+The [xQc · AI voice](macOS/README.md#automatic-voice-setup) is an unofficial synthetic impression. Speech runs locally after setup. The project is independent of xQc, OpenAI and Anthropic. The app downloads a short synthetic voice reference and model weights on first launch.
 
-Quit Rage Prompt and rerun the installer to update. Local builds reuse a per-user signing identity in Keychain to retain Accessibility access. [See signing details](macOS/README.md#keeping-accessibility-permission-across-updates).
+Quit Rage Prompt before replacing it with a new DMG build. Keep the same installation method to help preserve Accessibility access. [See signing details](macOS/README.md#keeping-accessibility-permission-across-updates).
 
 ## Contribute
 

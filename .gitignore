@@ -11,3 +11,5 @@ promo/public/*.wav
 *.pem
 *.keychain*
 *.app/
+
+macOS/Voice/**/*.wav

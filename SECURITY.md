@@ -4,4 +4,4 @@ Use **Report a vulnerability** in the repository's Security tab to share a priva
 
 Rage Prompt can edit and submit drafts through macOS Accessibility. In matching-app mode it sends the draft to a model through your signed-in CLI. Review the [permissions and privacy notes](macOS/README.md) before use. Pause the app for sensitive work.
 
-Only install source from a checkout you trust. Release ZIPs contain source and checksums. Keep signing keys and voice references out of Git.
+Download the app only from the official GitHub release and verify its [checksum](macOS/README.md#install-the-dmg). The community build is self-signed and has not been notarized by Apple. Voice setup verifies the runtime, wheels, model files and synthetic reference before use. Keep signing keys and voice references out of Git.

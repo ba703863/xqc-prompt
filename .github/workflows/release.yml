@@ -38,5 +38,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "Rage Prompt $GITHUB_REF_NAME" --generate-notes \
-            --notes "Download the source installer ZIP. Run macOS/Install.command on a Mac with the macOS 26 SDK or newer. See the README for setup and optional voices." \
+            --notes "This ZIP is for building from source with the macOS 26 SDK or newer. The maintainer uploads the prebuilt DMG separately after verifying the app signature and disk image." \
             release/*.zip release/SHA256SUMS

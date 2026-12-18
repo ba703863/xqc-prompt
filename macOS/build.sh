@@ -33,7 +33,9 @@ fi
 swift Icon.swift "$stage/RagePrompt.iconset"
 iconutil -c icns "$stage/RagePrompt.iconset" -o "$app/Contents/Resources/RagePrompt.icns"
 cp Info.plist "$app/Contents/"
-cp Voice/streamer.py "$app/Contents/Resources/"
+cp Voice/{streamer.py,download.py,first-run.sh,model.json,requirements-mac-arm64.txt} "$app/Contents/Resources/"
+mkdir "$app/Contents/Resources/Reference"
+cp Voice/Reference/{README.md,transcript.txt} "$app/Contents/Resources/Reference/"
 sign_companion "$app" "$mode"
 
 out="$PWD/.build/Rage Prompt.app"
