@@ -21,4 +21,4 @@ unset password
 identity="$(local_fingerprint "$chain")"
 [[ "$identity" =~ ^[[:xdigit:]]{40}$ ]]
 echo "Building with the ephemeral CI signer"
-SIGN_IDENTITY="$identity" UNIVERSAL=1 ./build.sh
+SIGN_KEYCHAIN="$chain" SIGN_IDENTITY="$identity" UNIVERSAL=1 ./build.sh

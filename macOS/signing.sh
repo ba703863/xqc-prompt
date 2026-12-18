@@ -131,6 +131,9 @@ sign_companion() {
         fail_signing "Ad hoc signing would break Accessibility continuity. Unset SIGN_IDENTITY to use a local identity."
         return 1
     fi
+    if [[ -n "${SIGN_IDENTITY:-}" && -n "${SIGN_KEYCHAIN:-}" ]]; then
+        args+=(--keychain "$SIGN_KEYCHAIN")
+    fi
     /usr/bin/codesign "${args[@]}" --sign "$signing_identity" "$app" || return 1
     verify_stable_build "$app" || return 1
     if [[ "$mode" == --release ]]; then
