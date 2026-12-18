@@ -31,10 +31,11 @@ unset SIGN_IDENTITY
 # Only substitute the location of the keychain and fingerprint for this test.
 # The certificate creation and signing paths are the production functions.
 user_signing_keychain() { echo "$fixture"; }
-local_sign() ( HOME="$work/test user"; sign_companion "$1" build; )
+signing_state_path() { echo "$work/test user/Library/Application Support/Rage Prompt/Signing"; }
+local_sign() ( sign_companion "$1" build; )
 
 # Provision only this disposable Keychain for non-interactive codesign.
-( HOME="$work/test user"; select_local_signer )
+( select_local_signer )
 /usr/bin/security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$fixture" >/dev/null
 unset password
 first="$work/first.app"
@@ -44,6 +45,7 @@ ditto "$product" "$first"
 ditto "$product" "$second"
 ditto "$product" "$legacy"
 plutil -replace CFBundleVersion -string 999 "$second/Contents/Info.plist"
+echo "Signing both builds in the fixture Keychain"
 local_sign "$first"
 local_sign "$second"
 verify_update "$work/no previous app" "$first"

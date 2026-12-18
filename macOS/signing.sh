@@ -42,11 +42,15 @@ user_signing_keychain() {
     /usr/bin/security default-keychain -d user | sed -E 's/^[[:space:]]*"//; s/"$//'
 }
 
+signing_state_path() {
+    printf '%s\n' "$HOME/Library/Application Support/Rage Prompt/Signing"
+}
+
 select_local_signer() {
     local keychain state pin found
     keychain="$(user_signing_keychain)" || return 1
     [[ -n "$keychain" && -f "$keychain" ]] || { fail_signing "No default user keychain. Unlock your login keychain and retry."; return 1; }
-    state="$HOME/Library/Application Support/Rage Prompt/Signing"
+    state="$(signing_state_path)"
     pin="$state/identity.sha1"
     mkdir -p -m 700 "$state" || return 1
     found="$(local_fingerprint "$keychain")" || return 1
