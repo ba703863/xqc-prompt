@@ -66,16 +66,17 @@ function Game({f}){
  </AbsoluteFill>
 }
 function Score({f}){
- const rows=[['xQc Prompt','9,001',1,red],['ALL CAPS','2,880',.32,'#a998ec'],['“please”','720',.08,'#7e85a4']];
+ const rows=[['xQc Prompt','9,001',1,red],['MEGA COOK','2,880',.32,'#a998ec'],['SWARM','720',.08,'#7e85a4']];
  return <AbsoluteFill style={{background:paper,color:ink}}>
   <Header right="PARODY  /  01" light/>
   <div style={{...abs(60,171),...title,fontSize:159}}>DRAMA PER<br/>PROMPT<span style={{color:red}}>.</span></div>
   <div style={{...abs(648,317),transform:'rotate(-8deg) scale('+pop(f,6)+')',...mono,color:ink,fontSize:31,lineHeight:1.22,textAlign:'center',padding:'15px 24px',background:lemon,border:'4px solid '+ink,boxShadow:'7px 7px 0 '+ink}}>100% MADE-UP<br/>SCORES</div>
   {rows.map(([name,n,w,c],i)=>{
     const t=tween(f,3+i*2,32+i*2);
+    const exclaim = (i===1 && f>=10 && f<34) || (i===2 && f>=34 && f<66);
     return <div key={name} style={{...abs(66,578+i*182),width:932}}>
       <div style={{display:'flex',alignItems:'baseline',gap:18,fontSize:54,letterSpacing:-1.8}}>
-        <span style={{...mono,fontSize:36}}>#{i+1}</span><span>{name}</span>
+        <span style={{...mono,fontSize:36}}>#{i+1}</span><span style={{background:exclaim?lemon:'transparent', padding:'0 10px', transform:exclaim?'rotate(-3deg) scale(1.08)':'none'}}>{name}</span>
         <span style={{marginLeft:'auto',...title,fontSize:62}}>{t===1?n:Math.floor(Number(n.replace(',',''))*t).toLocaleString('en-US')}</span>
       </div>
       <div style={{height:45,marginTop:12,background:'#e5dfd3',position:'relative'}}><div style={{height:'100%',width:w*t*100+'%',background:c}}/></div>

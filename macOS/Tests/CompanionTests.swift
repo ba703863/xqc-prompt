@@ -56,7 +56,11 @@ final class TestComposer: Composer {
             precondition(change.chinese == (input == chinese))
             precondition(variations.alreadyEdited(change.text))
         }
-        precondition(StyleGuide.examples.count >= 25)
+        precondition(StyleGuide.examples.count >= 32)
+        precondition(StyleGuide.cue(for: "Mega Cook a new level").contains("Use MEGA COOK!"))
+        precondition(StyleGuide.cue(for: "SWARM of bees").contains("Use SWARM!"))
+        precondition(StyleGuide.cue(for: "Mega cook, swarm").contains("Echo MEGA COOK! and SWARM!"))
+        precondition(StyleGuide.cue(for: "fix a typo").contains("Skip both"))
         precondition(Rewrite.eligible(String(repeating: "x", count: 16000)))
         for skip in ["   ", "\n/clear", "!ls -la", "\u{fffc}", String(repeating: "x", count: 16001)] {
             precondition(!Rewrite.eligible(skip))
